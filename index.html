@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en" x-data="{ darkMode: false, sidebarOpen: true }">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>E-Commerce Admin - Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7fe; }
+        .sidebar { background: #ffffff; width: 280px; transition: all 0.3s ease; }
+        .sidebar-collapsed { width: 80px; }
+        .nav-item { color: #8b95b7; transition: all 0.2s; border-radius: 16px; font-weight: 500; }
+        .nav-item:hover, .nav-item.active { background: #4318ff; color: #ffffff; box-shadow: 0px 10px 20px rgba(67, 24, 255, 0.2); }
+        .card { background: #ffffff; border-radius: 20px; border: none; box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.02); }
+        .stat-card { padding: 25px; }
+        .icon-box { width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-center; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #e0e5f2; border-radius: 10px; }
+    </style>
+</head>
+
+<body class="text-[#1B2559]">
+
+<div class="flex h-screen overflow-hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar flex-shrink-0 flex flex-col h-full z-30 border-r border-[#e0e5f2]" :class="{ 'sidebar-collapsed': !sidebarOpen }">
+        <div class="px-8 py-8 flex items-center gap-3">
+            <div class="w-8 h-8 bg-[#4318ff] rounded-lg flex items-center justify-center">
+                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L1 7l11 5 11-5-11-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            </div>
+            <span class="font-extrabold text-xl tracking-tight text-[#1B2559]" x-show="sidebarOpen uppercase">E-COMMERCE</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-2 mt-4">
+            <p class="text-[11px] font-bold text-[#A3AED0] uppercase tracking-wider px-4 mb-4" x-show="sidebarOpen">Main Menu</p>
+            <a href="#" class="nav-item active flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span x-show="sidebarOpen">Dashboard</span>
+            </a>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span x-show="sidebarOpen">Products</span>
+            </a>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                <span x-show="sidebarOpen">Categories</span>
+            </a>
+
+            <p class="text-[11px] font-bold text-[#A3AED0] uppercase tracking-wider px-4 mt-8 mb-4" x-show="sidebarOpen">Business</p>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <span x-show="sidebarOpen">Orders</span>
+            </a>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span x-show="sidebarOpen">Customers</span>
+            </a>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span x-show="sidebarOpen">Reports</span>
+            </a>
+
+            <p class="text-[11px] font-bold text-[#A3AED0] uppercase tracking-wider px-4 mt-8 mb-4" x-show="sidebarOpen">System</p>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span x-show="sidebarOpen">Settings</span>
+            </a>
+            <a href="#" class="nav-item flex items-center gap-4 px-4 py-3.5 mt-auto text-red-500 hover:bg-red-50 hover:text-red-600 shadow-none">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span x-show="sidebarOpen">Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-20 bg-white/80 backdrop-blur-md flex items-center px-10 gap-4 flex-shrink-0 z-20">
+            <div class="flex-1">
+                <div class="flex items-center gap-2 bg-[#f4f7fe] rounded-full px-5 py-2.5 w-80 border border-transparent focus-within:bg-white focus-within:border-[#4318ff]/20 transition-all">
+                    <svg class="w-4 h-4 text-[#8b95b7]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input type="text" placeholder="Search..." class="bg-transparent text-sm text-[#1B2559] outline-none flex-1 font-medium">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button class="relative p-2 text-[#A3AED0] hover:text-[#1B2559] transition">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-[#e0e5f2] flex items-center justify-center text-[#4318ff] font-bold border-2 border-white">AD</div>
+                    <span class="text-sm font-bold text-[#1B2559]">Admin User</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-10 space-y-10">
+            <div>
+                <h1 class="text-3xl font-extrabold text-[#1B2559]">Dashboard Overview</h1>
+                <p class="text-[#A3AED0] text-sm mt-1 font-medium">Welcome back! Here's what's happening with your store today.</p>
+            </div>
+
+            <!-- STAT CARDS -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="card stat-card flex items-center gap-5">
+                    <div class="icon-box bg-[#f4f7fe] text-[#4318ff]">
+                        <svg class="w-6 h-6 m-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[12px] font-bold text-[#A3AED0] uppercase tracking-wider mb-1">Total Revenue</p>
+                        <h3 class="text-2xl font-extrabold text-[#1B2559]">$37,802.00</h3>
+                        <p class="text-[11px] font-bold text-green-500 mt-1"><span class="mr-1">↑ 25%</span> since last month</p>
+                    </div>
+                </div>
+
+                <div class="card stat-card flex items-center gap-5">
+                    <div class="icon-box bg-[#f4f7fe] text-[#01b574]">
+                        <svg class="w-6 h-6 m-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[12px] font-bold text-[#A3AED0] uppercase tracking-wider mb-1">New Orders</p>
+                        <h3 class="text-2xl font-extrabold text-[#1B2559]">1,240</h3>
+                        <p class="text-[11px] font-bold text-green-500 mt-1"><span class="mr-1">↑ 12%</span> since yesterday</p>
+                    </div>
+                </div>
+
+                <div class="card stat-card flex items-center gap-5">
+                    <div class="icon-box bg-[#f4f7fe] text-[#22d3ee]">
+                        <svg class="w-6 h-6 m-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[12px] font-bold text-[#A3AED0] uppercase tracking-wider mb-1">Total Customers</p>
+                        <h3 class="text-2xl font-extrabold text-[#1B2559]">8,342</h3>
+                        <p class="text-[11px] font-bold text-red-500 mt-1"><span class="mr-1">↓ 2%</span> since last week</p>
+                    </div>
+                </div>
+
+                <div class="card stat-card flex items-center gap-5">
+                    <div class="icon-box bg-[#f4f7fe] text-[#ffb547]">
+                        <svg class="w-6 h-6 m-auto" fill="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                    </div>
+                    <div>
+                        <p class="text-[12px] font-bold text-[#A3AED0] uppercase tracking-wider mb-1">Active Products</p>
+                        <h3 class="text-2xl font-extrabold text-[#1B2559]">432</h3>
+                        <p class="text-[11px] font-bold text-[#A3AED0] mt-1 italic">Available in stock</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 card p-8">
+                    <div class="flex items-center justify-between mb-8">
+                        <h3 class="text-xl font-extrabold text-[#1B2559]">Sales Analytics</h3>
+                        <select class="bg-[#f4f7fe] border-none text-[12px] font-bold text-[#1B2559] rounded-lg px-3 py-1.5 outline-none">
+                            <option>This Year</option>
+                        </select>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card p-8">
+                    <h3 class="text-xl font-extrabold text-[#1B2559] mb-8">Top Categories</h3>
+                    <div class="h-64 mb-10">
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#4318ff]"></span>
+                                <span class="text-[11px] font-bold text-[#A3AED0] uppercase">Electronics</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-[#1B2559]">45%</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#01b574]"></span>
+                                <span class="text-[11px] font-bold text-[#A3AED0] uppercase">Fashion</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-[#1B2559]">25%</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#ffb547]"></span>
+                                <span class="text-[11px] font-bold text-[#A3AED0] uppercase">Home</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-[#1B2559]">15%</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="flex items-center justify-center gap-2 mb-1">
+                                <span class="w-2 h-2 rounded-full bg-[#22d3ee]"></span>
+                                <span class="text-[11px] font-bold text-[#A3AED0] uppercase">Beauty</span>
+                            </div>
+                            <p class="text-lg font-extrabold text-[#1B2559]">15%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRANSACTIONS TABLE -->
+            <div class="card p-8">
+                <div class="flex items-center justify-between mb-8">
+                    <h3 class="text-xl font-extrabold text-[#1B2559]">Recent Transactions</h3>
+                    <button class="text-sm font-bold text-[#4318ff] hover:underline transition">View All</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[11px] font-bold text-[#A3AED0] uppercase tracking-wider border-b border-[#e0e5f2]">
+                                <th class="pb-4">Order ID</th>
+                                <th class="pb-4">Customer</th>
+                                <th class="pb-4">Date</th>
+                                <th class="pb-4">Amount</th>
+                                <th class="pb-4">Status</th>
+                                <th class="pb-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#e0e5f2]">
+                            <tr class="group">
+                                <td class="py-5 font-bold text-sm text-[#1B2559]">#ORD-81920</td>
+                                <td class="py-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-[10px] font-bold">AM</div>
+                                        <span class="text-sm font-bold text-[#1B2559]">Alex Morgan</span>
+                                    </div>
+                                </td>
+                                <td class="py-5 text-sm font-bold text-[#A3AED0]">May 14, 2026</td>
+                                <td class="py-5 text-sm font-bold text-[#1B2559]">$350.00</td>
+                                <td class="py-5">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-green-50 text-green-500">Completed</span>
+                                </td>
+                                <td class="py-5 text-right">
+                                    <button class="text-sm font-bold text-[#4318ff] hover:underline">Details</button>
+                                </td>
+                            </tr>
+                            <tr class="group">
+                                <td class="py-5 font-bold text-sm text-[#1B2559]">#ORD-84722</td>
+                                <td class="py-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-cyan-100 text-cyan-600 flex items-center justify-center text-[10px] font-bold">CR</div>
+                                        <span class="text-sm font-bold text-[#1B2559]">Case Riva</span>
+                                    </div>
+                                </td>
+                                <td class="py-5 text-sm font-bold text-[#A3AED0]">May 14, 2026</td>
+                                <td class="py-5 text-sm font-bold text-[#1B2559]">$1,200.00</td>
+                                <td class="py-5">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-500">Processing</span>
+                                </td>
+                                <td class="py-5 text-right">
+                                    <button class="text-sm font-bold text-[#4318ff] hover:underline">Details</button>
+                                </td>
+                            </tr>
+                            <tr class="group">
+                                <td class="py-5 font-bold text-sm text-[#1B2559]">#ORD-83214</td>
+                                <td class="py-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-[10px] font-bold">MB</div>
+                                        <span class="text-sm font-bold text-[#1B2559]">Mark Buffon</span>
+                                    </div>
+                                </td>
+                                <td class="py-5 text-sm font-bold text-[#A3AED0]">May 13, 2026</td>
+                                <td class="py-5 text-sm font-bold text-[#1B2559]">$85.00</td>
+                                <td class="py-5">
+                                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-500">Canceled</span>
+                                </td>
+                                <td class="py-5 text-right">
+                                    <button class="text-sm font-bold text-[#4318ff] hover:underline">Details</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Sales Chart
+    const ctxSales = document.getElementById('salesChart').getContext('2d');
+    const gradient = ctxSales.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0, 'rgba(67, 24, 255, 0.2)');
+    gradient.addColorStop(1, 'rgba(67, 24, 255, 0)');
+
+    new Chart(ctxSales, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{
+                label: 'Sales',
+                data: [12000, 9000, 15000, 18000, 25000, 35000, 32000, 40000, 45000, 55000, 65000, 75000],
+                borderColor: '#4318ff',
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                borderWidth: 4,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { grid: { color: '#f4f7fe', drawBorder: false }, ticks: { color: '#A3AED0', font: { weight: 'bold' } } },
+                x: { grid: { display: false }, ticks: { color: '#A3AED0', font: { weight: 'bold' } } }
+            }
+        }
+    });
+
+    // Categories Chart
+    new Chart(document.getElementById('categoriesChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Electronics', 'Fashion', 'Home', 'Beauty'],
+            datasets: [{
+                data: [45, 25, 15, 15],
+                backgroundColor: ['#4318ff', '#01b574', '#ffb547', '#22d3ee'],
+                borderWidth: 0,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '75%',
+            plugins: { legend: { display: false } }
+        }
+    });
+});
+</script>
+</body>
+</html>
